@@ -226,6 +226,20 @@ func NolintG404(reason string) string {
 	return Nolint("G404", reason)
 }
 
+// NolintG202 returns a nolint comment for G202 (SQL string concatenation).
+//
+// Use this only when a query's clauses are assembled at runtime from constant
+// fragments and generated placeholders, with every user-supplied value bound
+// as a query parameter. Fixed SQL should be a const instead (gosec resolves
+// const-only concatenation), and user input must never be concatenated.
+//
+// Example reasons:
+//   - "Dynamic clauses are constant fragments; all user values are bound parameters"
+//   - "Identifier chosen from a constant allowlist, not from input"
+func NolintG202(reason string) string {
+	return Nolint("G202", reason)
+}
+
 // CommonReasons provides pre-written reason strings for common scenarios.
 //
 //nolint:gosec // G101: These are reason strings, not credentials
@@ -293,6 +307,10 @@ var CommonReasons = struct {
 	// G122 reasons (cmd/ only - use os.Root in pkg/)
 	DirectoryFromCLIFlag string
 	TrustedConfigDir     string
+
+	// G202 reasons (only when no user input is concatenated)
+	ParameterizedDynamicClauses string
+	AllowlistedSQLIdentifier    string
 
 	// G404 reasons (only when the value is NOT security-sensitive)
 	ShufflingDisplayData     string
@@ -363,6 +381,10 @@ var CommonReasons = struct {
 	// G122 (cmd/ only - use os.Root in pkg/)
 	DirectoryFromCLIFlag: "Directory from CLI flag",
 	TrustedConfigDir:     "Walking config directory from trusted source",
+
+	// G202 (only when no user input is concatenated)
+	ParameterizedDynamicClauses: "Dynamic clauses are constant fragments; all user values are bound parameters",
+	AllowlistedSQLIdentifier:    "Identifier chosen from a constant allowlist, not from input",
 
 	// G404 (only when the value is NOT security-sensitive)
 	ShufflingDisplayData:     "Shuffling display data, not security-sensitive",

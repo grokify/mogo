@@ -115,6 +115,32 @@
           "https://cwe.mitre.org/data/definitions/400.html"
         ]
       },
+      "G202": {
+        "name": "SQL string concatenation",
+        "description": "SQL query built by string concatenation",
+        "severity": "medium",
+        "category": "security",
+        "remediation": {
+          "type": "code",
+          "summary": "Bind every value as a query parameter and make fixed SQL a constant; nolint only dynamic clause assembly from constant fragments",
+          "explanation": "G202 flags a + concatenation whose first operand looks like SQL when another operand is not a resolvable constant. Fixed statements (DDL, index expressions) should be declared as const, including const-only concatenation, which gosec resolves. Queries whose WHERE/ORDER/LIMIT clauses vary with optional filters are legitimately assembled at runtime: when every concatenated piece is a constant fragment or a generated $n placeholder and all user input goes through query arguments, the finding is a false positive and a nolint with that reason is appropriate.",
+          "example": "const createIndexSQL = `CREATE INDEX IF NOT EXISTS t_idx ON t USING GIN (` + indexExpr + `)` // const-only: not flagged\n\nargs := []any{}\narg := func(v any) string { args = append(args, v); return \"$\" + strconv.Itoa(len(args)) }\nstmt := baseSelect\nif q.Folder != \"\" {\n    where = append(where, \"folder = \"+arg(q.Folder))\n}\nstmt += \" LIMIT \" + arg(q.Limit) //nolint:gosec // G202: Dynamic clauses are constant fragments; all user values are bound parameters\nrows, err := db.QueryContext(ctx, stmt, args...)",
+          "when": "Fixed SQL built at runtime (use const), or dynamic clause assembly where every fragment is constant and all values are bound parameters (use nolint)",
+          "avoid": [
+            "Concatenating or fmt.Sprintf-ing user input into SQL, even if escaped by hand; bind it as a parameter",
+            "Switching to strings.Builder or strings.Join only to hide the concatenation from G202; it removes the signal without changing the risk, so document the reason with nolint instead",
+            "Interpolating identifiers (table/column names, ORDER BY direction) from input; map input to an allowlist of constant fragments"
+          ],
+          "caveats": [
+            "gosec resolves identifiers through their declaration: a local variable initialized from a string literal is treated as constant even if reassigned later, while any function call operand (strings.ReplaceAll, a placeholder helper) is not, so findings can appear on one line of a builder and not its neighbors",
+            "G201 is the fmt.Sprintf equivalent; the same remediation applies",
+            "Expression indexes are matched by expression: if a const index expression and the query expression are written separately (e.g. one with a table alias), add a test that they stay in sync"
+          ]
+        },
+        "references": [
+          "https://github.com/securego/gosec#available-rules"
+        ]
+      },
       "G401": {
         "name": "Weak cryptographic primitive",
         "description": "Use of weak cryptographic primitive (MD5, SHA1 for security)",
