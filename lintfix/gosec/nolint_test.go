@@ -279,3 +279,11 @@ func TestNolintWithCommonReasons(t *testing.T) {
 		})
 	}
 }
+
+func TestNolintG202(t *testing.T) {
+	got := NolintG202(CommonReasons.ParameterizedDynamicClauses)
+	want := "//nolint:gosec // G202: Dynamic clauses are constant fragments; all user values are bound parameters"
+	if got != want {
+		t.Errorf("NolintG202() = %q, want %q", got, want)
+	}
+}

@@ -63,6 +63,12 @@ func TestRemediationDB_Get(t *testing.T) {
 			wantName: "context.Background in goroutine",
 		},
 		{
+			name:     "gosec G202",
+			linter:   "gosec",
+			code:     "G202",
+			wantName: "SQL string concatenation",
+		},
+		{
 			name:     "gosec G407",
 			linter:   "gosec",
 			code:     "G407",
