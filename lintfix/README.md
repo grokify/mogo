@@ -56,7 +56,7 @@ comment := unparam.Nolint(unparam.CommonReasons.InterfaceSignature)
 
 ## Supported Linters
 
-- **gosec** - Security-focused rules (G101, G112, G115, G117, G118, G120, G122, G124, G401, G404, G407, G501, G601, G703, G704, G705, G706, G710)
+- **gosec** - Security-focused rules (G101, G112, G115, G117, G118, G120, G122, G124, G202, G401, G404, G407, G501, G601, G703, G704, G705, G706, G710)
 - **staticcheck** - Static analysis (SA1019, SA4006, QF1003, QF1012)
 - **errcheck** - Error handling
 - **govet** - Inline remediation notes
@@ -129,6 +129,44 @@ the pattern above and v2.13.2 does not, so a local run can pass while CI
 (`version: latest`) fails. A nonce that is actually constant or reused is a real
 vulnerability (AES-GCM loses confidentiality and authenticity on reuse), so fix
 the source rather than suppressing it.
+
+## G202: SQL String Concatenation
+
+G202 flags SQL built with `+` when an operand is not a constant it can
+resolve. Two cases need different fixes.
+
+**Fixed SQL built at runtime** - make it a `const`. gosec resolves const-only
+concatenation, so this is a real fix, not a suppression:
+
+```go
+// Before: flagged (function call operand)
+idx := `CREATE INDEX ... USING GIN (` + strings.ReplaceAll(document, "m.", "") + `)`
+
+// After: not flagged
+const createIndexSQL = `CREATE INDEX ... USING GIN (` + indexDocument + `)`
+```
+
+If the index expression and the query expression are now written separately
+(for example one uses a table alias), add a test that they stay in sync -
+PostgreSQL only uses an expression index when the expressions match.
+
+**Dynamic clauses from optional filters** - when WHERE/ORDER/LIMIT vary but
+every fragment is a constant or a generated `$n` placeholder and every user
+value is a bound parameter, the finding is a false positive:
+
+```go
+stmt += " ORDER BY " + order + " LIMIT " + arg(q.Limit) //nolint:gosec // G202: Dynamic clauses are constant fragments; all user values are bound parameters
+```
+
+Don't switch to `strings.Builder` or `strings.Join` just to hide the
+concatenation from G202 - document the reason instead. Never concatenate user
+input, and map user-chosen identifiers (sort columns, directions) to a
+constant allowlist.
+
+gosec resolves identifiers through their declaration, so a local initialized
+from a string literal counts as constant while a function-call operand does
+not. That is why one line of a query builder can be flagged and its neighbors
+not. G201 is the `fmt.Sprintf` equivalent and takes the same remediation.
 
 ## G703: Path Traversal
 
@@ -425,6 +463,7 @@ gosec.NolintG115(reason)  // Integer overflow (bounded value)
 gosec.NolintG117(reason)  // Secret in JSON response
 gosec.NolintG118(reason)  // context.Background in goroutine
 gosec.NolintG122(reason)  // filepath.Walk TOCTOU race (cmd/ entry point only)
+gosec.NolintG202(reason)  // SQL concatenation (constant fragments + bound parameters only)
 gosec.NolintG404(reason)  // Weak random number generator (non-security use only; use crypto/rand otherwise)
 gosec.NolintG124(reason)  // Insecure cookie attributes (set dynamically/from config)
 gosec.NolintG703(reason)  // Path traversal (CLI entry point only)
@@ -460,6 +499,7 @@ gosec.CommonReasons.ParameterNotLiteral       // G101 - config struct field set 
 gosec.CommonReasons.EnvVarName                // G101 - environment variable name, not a credential
 gosec.CommonReasons.EnumTagNotCredential       // G101 - enum/const identifier matches heuristic, value is a public tag
 gosec.CommonReasons.TestControlledInputNoUntrustedSource // G706 - nolint fallback only; prefer strconv.Quote
+gosec.CommonReasons.ParameterizedDynamicClauses // G202 - constant fragments, all values bound as parameters
 gosec.CommonReasons.ShufflingDisplayData       // G404 - non-security use only; use crypto/rand otherwise
 
 dupl.CommonReasons.ParallelResourceWrapper    // sibling wrapper methods over distinct generated types
