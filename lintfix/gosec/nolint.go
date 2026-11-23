@@ -240,6 +240,20 @@ func NolintG202(reason string) string {
 	return Nolint("G202", reason)
 }
 
+// NolintG203 returns a nolint comment for G203 (html/template value
+// that is not auto-escaped).
+//
+// Use this only when the converted value is a constant compiled into the
+// binary, or HTML from a renderer that writes no raw input. Anything that
+// may hold input must stay a plain string so the template escapes it.
+//
+// Example reasons:
+//   - "a constant style sheet compiled in, not input"
+//   - "HTML from a Markdown renderer that writes no raw input"
+func NolintG203(reason string) string {
+	return Nolint("G203", reason)
+}
+
 // CommonReasons provides pre-written reason strings for common scenarios.
 //
 //nolint:gosec // G101: These are reason strings, not credentials
@@ -251,6 +265,7 @@ var CommonReasons = struct {
 	ParameterNotLiteral  string
 	EnvVarName           string
 	EnumTagNotCredential string
+	CredentialIDNotValue string
 
 	// G115 reasons
 	BoundedByValidation string
@@ -308,6 +323,10 @@ var CommonReasons = struct {
 	DirectoryFromCLIFlag string
 	TrustedConfigDir     string
 
+	// G203 reasons (only when no input is converted)
+	ConstantCompiledIn string
+	SafeRendererOutput string
+
 	// G202 reasons (only when no user input is concatenated)
 	ParameterizedDynamicClauses string
 	AllowlistedSQLIdentifier    string
@@ -325,6 +344,7 @@ var CommonReasons = struct {
 	ParameterNotLiteral:  "Field populated from a caller-supplied parameter, not a hardcoded literal",
 	EnvVarName:           "This is an environment variable name, not a credential",
 	EnumTagNotCredential: "Enum/constant identifier matches the credential-name heuristic, but the value is a public tag, not a secret",
+	CredentialIDNotValue: "A credential's ID or name in a registry, not its value",
 
 	// G115
 	BoundedByValidation: "Value bounded by prior validation",
@@ -381,6 +401,10 @@ var CommonReasons = struct {
 	// G122 (cmd/ only - use os.Root in pkg/)
 	DirectoryFromCLIFlag: "Directory from CLI flag",
 	TrustedConfigDir:     "Walking config directory from trusted source",
+
+	// G203 (only when no input is converted)
+	ConstantCompiledIn: "a constant compiled in, not input",
+	SafeRendererOutput: "HTML from a renderer that writes no raw input",
 
 	// G202 (only when no user input is concatenated)
 	ParameterizedDynamicClauses: "Dynamic clauses are constant fragments; all user values are bound parameters",

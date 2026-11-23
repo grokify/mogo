@@ -141,6 +141,28 @@
           "https://github.com/securego/gosec#available-rules"
         ]
       },
+      "G203": {
+        "name": "HTML template without auto-escaping",
+        "description": "A string converted to html/template's template.HTML, CSS, JS, URL or HTMLAttr, which the template does not escape",
+        "severity": "medium",
+        "category": "security",
+        "remediation": {
+          "type": "nolint",
+          "summary": "Convert only constants or output of a renderer that writes no raw input; give that reason in a nolint",
+          "explanation": "html/template escapes every value except those typed as template.HTML, CSS, JS and the like, so G203 flags each conversion. Converting a constant compiled into the binary (a style sheet, a script), or the output of a renderer that never passes raw input through (such as goldmark without its unsafe option), is safe; document that in the nolint. Anything that may hold input must stay a plain string so the template escapes it.",
+          "pattern": "//nolint:gosec // G203: {reason}",
+          "example": "page := struct{ Style template.CSS }{\n    Style: template.CSS(Style), //nolint:gosec // G203: a constant style sheet compiled in, not input\n}",
+          "when": "The value is a constant compiled into the binary, or HTML from a renderer that writes no raw input",
+          "avoid": [
+            "Converting anything built from a request, a file the user supplies, or a database row",
+            "Concatenating input into a constant before converting it"
+          ]
+        },
+        "references": [
+          "https://github.com/securego/gosec#available-rules",
+          "https://pkg.go.dev/html/template#HTML"
+        ]
+      },
       "G401": {
         "name": "Weak cryptographic primitive",
         "description": "Use of weak cryptographic primitive (MD5, SHA1 for security)",
@@ -205,6 +227,25 @@
           "example": "for _, v := range items {\n    v := v // Create local copy\n    process(&v)\n}",
           "explanation": "In Go versions before 1.22, the loop variable is reused across iterations. Taking its address causes all pointers to reference the same memory location. Go 1.22+ fixes this, but explicit copying remains clearer."
         }
+      },
+      "G602": {
+        "name": "Slice index out of range",
+        "description": "A slice index gosec cannot prove is within the slice's length",
+        "severity": "medium",
+        "category": "correctness",
+        "remediation": {
+          "type": "code",
+          "summary": "Bound the loop or check the length where the index is used, so the bound is visible to the compiler and gosec",
+          "explanation": "G602 reports an index such as s[i+1] when no condition in scope bounds it, even if an earlier check (an even length, a minimum count) makes it safe. Restate the bound where the index is used: loop while i+1 < len(s), or check len(s) > i+1 first. This keeps the code correct if the earlier check changes, so prefer it to a nolint.",
+          "example": "// Pairs of app and stack; the count was checked even, and the loop says so.\nfor i := 0; i+1 < len(args); i += 2 {\n    use(args[i], args[i+1])\n}",
+          "when": "Always; a nolint is rarely needed",
+          "avoid": [
+            "for i := 0; i < len(args); i += 2 { use(args[i+1]) }, which relies on a check elsewhere"
+          ]
+        },
+        "references": [
+          "https://github.com/securego/gosec#available-rules"
+        ]
       },
       "G703": {
         "name": "Path traversal via taint analysis",
