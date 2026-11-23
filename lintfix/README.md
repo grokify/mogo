@@ -56,7 +56,7 @@ comment := unparam.Nolint(unparam.CommonReasons.InterfaceSignature)
 
 ## Supported Linters
 
-- **gosec** - Security-focused rules (G101, G112, G115, G117, G118, G120, G122, G124, G202, G401, G404, G407, G501, G601, G703, G704, G705, G706, G710)
+- **gosec** - Security-focused rules (G101, G112, G115, G117, G118, G120, G122, G124, G202, G203, G401, G404, G407, G501, G601, G602, G703, G704, G705, G706, G710)
 - **staticcheck** - Static analysis (SA1019, SA4006, QF1003, QF1012)
 - **errcheck** - Error handling
 - **govet** - Inline remediation notes
@@ -167,6 +167,46 @@ gosec resolves identifiers through their declaration, so a local initialized
 from a string literal counts as constant while a function-call operand does
 not. That is why one line of a query builder can be flagged and its neighbors
 not. G201 is the `fmt.Sprintf` equivalent and takes the same remediation.
+
+## G203: HTML Template Values Without Auto-Escaping
+
+G203 flags every conversion to `template.HTML`, `template.CSS`,
+`template.JS` and the like, because `html/template` does not escape those
+values. Converting a constant compiled into the binary, or HTML from a
+renderer that writes no raw input (goldmark without its unsafe option), is
+safe; say so in the nolint:
+
+```go
+page := struct {
+    Style  template.CSS
+    Script template.JS
+}{
+    Style:  template.CSS(Style),  //nolint:gosec // G203: a constant compiled in, not input
+    Script: template.JS(Script),  //nolint:gosec // G203: a constant compiled in, not input
+}
+```
+
+`gosec.NolintG203(gosec.CommonReasons.ConstantCompiledIn)` and
+`CommonReasons.SafeRendererOutput` give the comments. Never convert anything
+built from a request, a file the user supplies or a database row.
+
+## G602: Slice Index Out of Range
+
+G602 reports an index such as `args[i+1]` that no condition in scope bounds,
+even when an earlier check (an even count) makes it safe. Restate the bound
+where the index is used rather than adding a nolint:
+
+```go
+// Before: safe only because of a check elsewhere.
+for i := 0; i < len(args); i += 2 {
+    use(args[i], args[i+1])
+}
+
+// After: the loop says so.
+for i := 0; i+1 < len(args); i += 2 {
+    use(args[i], args[i+1])
+}
+```
 
 ## G703: Path Traversal
 
@@ -316,6 +356,14 @@ Use `gosec.CommonReasons.EnvVarName` and `gosec.CommonReasons.EnumTagNotCredenti
 for these. gosec's match is per-identifier, not per-`const` block, so only
 annotate the specific line(s) it actually flags - a sibling constant in the
 same block often isn't flagged at all.
+
+A credential's ID or name in a registry, such as `app/prod/SESSION_KEY` in a
+test fixture, trips the same heuristic; use
+`gosec.CommonReasons.CredentialIDNotValue`:
+
+```go
+created := Event{Credential: "app/prod/SESSION_KEY"} //nolint:gosec // G101: A credential's ID or name in a registry, not its value
+```
 
 ## G710: Open Redirect
 
