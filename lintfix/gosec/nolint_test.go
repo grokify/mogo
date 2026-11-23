@@ -287,3 +287,14 @@ func TestNolintG202(t *testing.T) {
 		t.Errorf("NolintG202() = %q, want %q", got, want)
 	}
 }
+
+func TestNolintG203(t *testing.T) {
+	got := NolintG203(CommonReasons.ConstantCompiledIn)
+	want := "//nolint:gosec // G203: a constant compiled in, not input"
+	if got != want {
+		t.Errorf("NolintG203() = %q, want %q", got, want)
+	}
+	if got := NolintG101(CommonReasons.CredentialIDNotValue); got != "//nolint:gosec // G101: A credential's ID or name in a registry, not its value" {
+		t.Errorf("NolintG101(CredentialIDNotValue) = %q", got)
+	}
+}

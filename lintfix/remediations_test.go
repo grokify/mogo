@@ -69,6 +69,18 @@ func TestRemediationDB_Get(t *testing.T) {
 			wantName: "SQL string concatenation",
 		},
 		{
+			name:     "gosec G203",
+			linter:   "gosec",
+			code:     "G203",
+			wantName: "HTML template without auto-escaping",
+		},
+		{
+			name:     "gosec G602",
+			linter:   "gosec",
+			code:     "G602",
+			wantName: "Slice index out of range",
+		},
+		{
 			name:     "gosec G407",
 			linter:   "gosec",
 			code:     "G407",
