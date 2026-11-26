@@ -123,6 +123,12 @@ func TestRemediationDB_Get(t *testing.T) {
 			wantName: "Unused parameter required by an interface or callback signature",
 		},
 		{
+			name:     "gofmt unformatted",
+			linter:   "gofmt",
+			code:     "unformatted",
+			wantName: "File is not properly formatted",
+		},
+		{
 			name:    "unknown linter",
 			linter:  "unknown",
 			code:    "X999",
