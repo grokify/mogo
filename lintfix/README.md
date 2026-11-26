@@ -63,6 +63,7 @@ comment := unparam.Nolint(unparam.CommonReasons.InterfaceSignature)
 - **dupl** - Duplicate code detection; see the `dupl` subpackage for nolint generators covering the generated-client-wrapper case
 - **unparam** - Unused function parameters/results; see the `unparam` subpackage for nolint generators covering interface/callback-constrained signatures
 - **unused** - Dead code (unused functions, vars, consts, types); the fix is deletion, including any import the removed code solely required
+- **gofmt** - Formatting; `unformatted` explains why CI can report it when a local run does not (CI enables formatters through a shared `--config`)
 
 ## G404: Weak Random Number Generator
 
@@ -500,6 +501,28 @@ import "github.com/grokify/mogo/lintfix/unparam"
 comment := unparam.Nolint(unparam.CommonReasons.InterfaceSignature)
 // "//nolint:unparam // Signature fixed by an interface method set this type implements"
 ```
+
+## gofmt: Formatted Locally, Unformatted in CI
+
+CI reports `File is not properly formatted (gofmt)` for a file a local
+`golangci-lint run` passes. In golangci-lint v2, gofmt and goimports are
+formatters: they run only when the configuration enables them under
+`formatters.enable`. A repository with no `.golangci.yaml` of its own lints
+with defaults locally, which enable no formatter, while a CI workflow that
+checks out a shared organization configuration and passes `--config` does.
+
+```bash
+gofmt -w path/to/file.go     # fix the file
+gofmt -l .                   # every file gofmt would change
+
+# reproduce CI: lint with the configuration it checks out
+git -C ../.github show origin/main:.golangci.yaml > /tmp/golangci-shared.yaml
+golangci-lint run --config /tmp/golangci-shared.yaml ./...
+```
+
+A nolint comment does not apply to formatter findings, and the rewrite is
+always safe. goimports also sorts and groups imports, so `golangci-lint fmt`
+applies every enabled formatter at once.
 
 ## Nolint Generators
 
