@@ -564,6 +564,30 @@
           ]
         }
       }
+    },
+    "gofmt": {
+      "unformatted": {
+        "name": "File is not properly formatted",
+        "description": "golangci-lint's gofmt formatter found a file gofmt would rewrite (reported as \"File is not properly formatted (gofmt)\")",
+        "severity": "low",
+        "category": "style",
+        "remediation": {
+          "type": "code",
+          "summary": "Run gofmt -w on the file (or golangci-lint fmt), and lint locally with the same configuration CI uses",
+          "example": "# Fix the file\ngofmt -w path/to/file.go\n\n# Find every file gofmt would change\ngofmt -l .\n\n# Reproduce CI: lint with the shared configuration it checks out\ngit -C ../.github show origin/main:.golangci.yaml > /tmp/golangci-shared.yaml\ngolangci-lint run --config /tmp/golangci-shared.yaml ./...",
+          "explanation": "In golangci-lint v2, gofmt and goimports are formatters, not linters: they run only when the configuration enables them under formatters.enable. A repository that has no .golangci.yaml of its own lints with defaults locally, which include no formatter, while a CI workflow that checks out a shared organization configuration (for example into .golangci-shared and passes --config) enables gofmt. So a file passes golangci-lint run locally and fails in CI. The fix itself is mechanical; the lasting fix is to lint locally with CI's configuration, or to run gofmt -l . before committing.",
+          "when": "CI reports \"File is not properly formatted (gofmt)\" or \"(goimports)\" for a file a local golangci-lint run passes.",
+          "avoid": [
+            "Do not add a nolint comment: formatter findings are not suppressible that way, and the rewrite is always safe",
+            "Do not reformat by hand to match the reported line; run gofmt, which may also rewrite nearby lines",
+            "Do not treat a clean local golangci-lint run as proof when the repository has no configuration of its own and CI passes --config"
+          ],
+          "caveats": [
+            "The Go toolchain's gofmt and the one built into golangci-lint can differ across Go versions; prefer gofmt from the toolchain go.mod selects",
+            "goimports also groups and sorts imports, so a file can pass gofmt and still fail goimports; golangci-lint fmt applies every enabled formatter"
+          ]
+        }
+      }
     }
   }
 }
