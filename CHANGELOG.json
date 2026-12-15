@@ -6,6 +6,22 @@
   "commitConvention": "conventional",
   "releases": [
     {
+      "version": "v0.76.1",
+      "date": "2026-12-15",
+      "changed": [
+        {
+          "description": "`image/imageutil`: `Orient()` returns an `*image.NRGBA` for an `*image.NRGBA` source, keeping semi-transparent pixels unchanged, and copies pixels directly for NRGBA and RGBA sources, about eight times faster",
+          "commit": "8c794bf"
+        }
+      ],
+      "tests": [
+        {
+          "description": "`image/imageutil`: `Orient()`'s fast path checked against the general path for every orientation and for sub-images",
+          "commit": "6d0279b"
+        }
+      ]
+    },
+    {
       "version": "v0.76.0",
       "date": "2026-12-15",
       "highlights": [
