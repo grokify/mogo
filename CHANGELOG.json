@@ -6,6 +6,81 @@
   "commitConvention": "conventional",
   "releases": [
     {
+      "version": "v0.76.0",
+      "date": "2026-12-15",
+      "highlights": [
+        {
+          "description": "`image/exif` and `image/imageutil` gain EXIF orientation, area-average downscaling and upload checks, and `image/imageutil` adds image rotation"
+        }
+      ],
+      "added": [
+        {
+          "description": "`image/exif`: add `Orientation()` to read a JPEG's EXIF orientation tag without decoding the picture, with named orientation constants",
+          "commit": "e4b628f"
+        },
+        {
+          "description": "`image/imageutil`: add `Orient()` to turn an image upright by its EXIF orientation, mirrored orientations included, with `FlipHorizontal()` and `FlipVertical()`",
+          "commit": "6872835"
+        },
+        {
+          "description": "`image/imageutil`: add `ScaleDown()` area-average downscaling to a longest-side limit that never enlarges, and `Flatten()` to lay a transparent image onto a background",
+          "commit": "1ab2645"
+        },
+        {
+          "description": "`image/imageutil`: add `CheckUpload()` and `Limits` to check an image file's size, format by content and pixel count before decoding",
+          "commit": "5418312"
+        },
+        {
+          "description": "`image/imageutil`: add `Rotate90()`, `Rotate180()`, `Rotate270()`, `Rotate()`, `RotateCrop()` and `RotateCropSize()` for lossless quarter turns and rotation by any angle",
+          "commit": "939bc28"
+        },
+        {
+          "description": "`image/imageutil/cmd/rotate`: add command to rotate an image from a file or URL, growing the canvas or cropping",
+          "commit": "294bce9"
+        },
+        {
+          "description": "`lintfix`: add remediations for gosec G202, G203, G407 and G602 and for gofmt findings that only CI reports, with `NolintG202()` and `NolintG203()` and a G101 reason for credential IDs",
+          "commit": "8517405"
+        }
+      ],
+      "fixed": [
+        {
+          "description": "`image/imageutil`: `WriteJPEG()`, `WriteJPEGFile()` and `JPEGBytes()` use the default JPEG quality when options are nil instead of the lowest",
+          "commit": "db7c544"
+        },
+        {
+          "description": "`image/imageutil`: `WriteJPEGFile()`, `WritePNGFile()` and the `WriteGIFFile` functions truncate an existing file, and `WritePNGFile()` closes the file when encoding fails",
+          "commit": "9604137"
+        }
+      ],
+      "documentation": [
+        {
+          "description": "`lintfix`: document the G202, G203, G407 and G602 remediations, credential IDs under G101, and gofmt findings that only CI reports",
+          "commit": "d55b1df"
+        }
+      ],
+      "tests": [
+        {
+          "description": "`image`: add orientation, `ScaleDown` golden, `Flatten` and `CheckUpload` tests",
+          "commit": "99a3f2b"
+        },
+        {
+          "description": "`image/imageutil`: add rotation, file overwrite and JPEG quality tests",
+          "commit": "05b5fdc"
+        },
+        {
+          "description": "`lintfix`: add lookup and nolint cases for the new remediations",
+          "commit": "18e763c"
+        }
+      ],
+      "dependencies": [
+        {
+          "description": "update `golang.org/x/crypto` to v0.59.0, `golang.org/x/image` to v0.48.0, `golang.org/x/net` to v0.62.0, `golang.org/x/text` to v0.44.0, `golang.org/x/term` to v0.48.0, `github.com/caarlos0/env/v11` to v11.4.2, `github.com/huandu/xstrings` to v1.6.3 and `github.com/ProtonMail/go-crypto` to v1.5.2",
+          "commit": "851c675"
+        }
+      ]
+    },
+    {
       "version": "v0.75.0",
       "date": "2026-10-01",
       "highlights": [
